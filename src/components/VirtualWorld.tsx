@@ -3,12 +3,10 @@
 
 import { Html } from "@react-three/drei";
 import type { AvatarAppearance } from "@/types/avatar";
-import type { RemotePlayer } from "@/hooks/useStreetVerseMultiplayer";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { useStreetVerseMultiplayer } from "@/hooks/useStreetVerseMultiplayer";
 
 type BuildingKind = "shop" | "office" | "apartment";
 
@@ -652,7 +650,7 @@ function OfficeInterior() {
 // --------------------------------------------------
 
 type PlayerProps = {
-  onPositionUpdate: (position: {
+  onPositionUpdate?: (position: {
     x: number;
     z: number;
     rotationY: number;
@@ -1189,6 +1187,7 @@ if (now - lastPositionUpdate.current >= 100) {
 // --------------------------------------------------
 
 function World({
+  onPositionUpdate,
   onNearbyChange,
   onEnterBuilding,
   activeBuilding,
@@ -1350,6 +1349,7 @@ function World({
       {insideOffice && <OfficeInterior />}
 
       <Player
+        onPositionUpdate={onPositionUpdate}
         onNearbyChange={onNearbyChange}
         onEnterBuilding={onEnterBuilding}
         activeBuilding={activeBuilding}
