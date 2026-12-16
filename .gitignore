@@ -1,14 +1,28 @@
+
+# Dependencies
 node_modules/
+
+# Next.js
+.next/
+out/
+
+# Environment variables and secrets
 .env
-.env.local
-.DS_Store
+.env.*
+!.env.example
+
+# Build outputs
 dist/
 build/
-.next/
-.env
-.env.local
+
+# Operating system
+.DS_Store
+
+# Certificates and private keys
 *.pem
 *.key
-.DS_Store
-node_modules/
-.next/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
