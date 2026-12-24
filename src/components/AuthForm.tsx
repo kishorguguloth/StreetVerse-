@@ -3,6 +3,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -10,31 +12,64 @@ type AuthFormProps = {
 
 export default function AuthForm({ mode }: AuthFormProps) {
   const isSignup = mode === "signup";
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
 
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
 
-    if (isSignup) {
-      const password = data.get("password");
-      const confirmPassword = data.get("confirmPassword");
-
-      if (password !== confirmPassword) {
-        setMessage("Your passwords do not match.");
-        return;
-      }
+    if (isSignup && password !== data.get("confirmPassword")) {
+      setMessage("Your passwords do not match.");
+      return;
     }
 
-    setMessage(
-      isSignup
-        ? "Registration UI is working! Account creation will be enabled when we connect the backend."
-        : "Login UI is working! Authentication will be enabled when we connect the backend."
-    );
+    setLoading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      if (isSignup) {
+        const { data: result, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/dashboard`,
+            data: {
+              full_name: String(data.get("fullName") ?? "").trim(),
+              username: String(data.get("username") ?? "").trim(),
+              profession: String(data.get("profession") ?? "").trim(),
+              company: String(data.get("company") ?? "").trim(),
+            },
+          },
+        });
+        if (error) throw error;
+        if (result.session) {
+          router.replace("/dashboard");
+          router.refresh();
+        } else {
+          setMessage("Check your email to confirm your account before signing in.");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) throw error;
+        router.replace("/dashboard");
+        router.refresh();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Authentication failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -201,8 +236,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </label>
           )}
 
-          <button type="submit" className="auth-submit">
-            {isSignup ? "Create account" : "Sign in"}
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Please wait..." : isSignup ? "Create account" : "Sign in"}
             <span>↗</span>
           </button>
 
