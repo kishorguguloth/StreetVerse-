@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthFormProps = {
@@ -13,10 +13,13 @@ type AuthFormProps = {
 export default function AuthForm({ mode }: AuthFormProps) {
   const isSignup = mode === "signup";
   const router = useRouter();
+  const params = useSearchParams();
+  const requestedNext = params.get("next");
+  const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
   const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(params.get("error") === "confirmation" ? "The confirmation link expired or could not be completed. Please sign in or request a new link." : "");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +43,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/dashboard`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
             data: {
               full_name: String(data.get("fullName") ?? "").trim(),
               username: String(data.get("username") ?? "").trim(),
@@ -51,7 +54,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         });
         if (error) throw error;
         if (result.session) {
-          router.replace("/dashboard");
+          router.replace(next);
           router.refresh();
         } else {
           setMessage("Check your email to confirm your account before signing in.");
@@ -62,7 +65,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           password,
         });
         if (error) throw error;
-        router.replace("/dashboard");
+        router.replace(next);
         router.refresh();
       }
     } catch (error) {
