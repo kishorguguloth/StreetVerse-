@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthFormProps = {
@@ -13,13 +13,14 @@ type AuthFormProps = {
 export default function AuthForm({ mode }: AuthFormProps) {
   const isSignup = mode === "signup";
   const router = useRouter();
-  const params = useSearchParams();
-  const requestedNext = params.get("next");
-  const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
+  const getNext = () => {
+    const requested = new URLSearchParams(window.location.search).get("next");
+    return requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/dashboard";
+  };
   const [loading, setLoading] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState(params.get("error") === "confirmation" ? "The confirmation link expired or could not be completed. Please sign in or request a new link." : "");
+  const [message, setMessage] = useState("");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +55,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         });
         if (error) throw error;
         if (result.session) {
-          router.replace(next);
+          router.replace(getNext());
           router.refresh();
         } else {
           setMessage("Check your email to confirm your account before signing in.");
@@ -65,7 +66,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           password,
         });
         if (error) throw error;
-        router.replace(next);
+        router.replace(getNext());
         router.refresh();
       }
     } catch (error) {
