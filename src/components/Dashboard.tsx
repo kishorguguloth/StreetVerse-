@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import SignOutButton from "@/components/SignOutButton";
 
 type Profile = {
   fullName: string;
@@ -105,6 +106,7 @@ export default function Dashboard() {
           </nav>
 
           <div className="sidebar-bottom">
+            <SignOutButton />
             <div className="sidebar-status">
               <span className="status-dot" />
               StreetVerse is growing
