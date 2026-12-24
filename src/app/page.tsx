@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+
 
 const features = [
   {
@@ -23,7 +26,10 @@ const features = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: { claims } } = await supabase.auth.getClaims();
+  const signedIn = Boolean(claims?.sub);
   return (
     <main>
       <nav className="navbar">
@@ -39,8 +45,8 @@ export default function Home() {
         </div>
 
         <div className="nav-actions">
-          <a href="/login" className="login-link">Log in</a>
-          <a href="/signup" className="nav-button">Get started ↗</a>
+          <Link href={signedIn ? "/dashboard" : "/login"} className="login-link">{signedIn ? "Dashboard" : "Log in"}</Link>
+          <Link href={signedIn ? "/world" : "/signup"} className="nav-button">{signedIn ? "Enter world ↗" : "Get started ↗"}</Link>
         </div>
       </nav>
 
@@ -66,9 +72,9 @@ export default function Home() {
           </p>
 
           <div className="hero-actions">
-            <a href="/signup" className="primary-button">
+            <Link href={signedIn ? "/world" : "/signup"} className="primary-button">
               Explore the world <span>↗</span>
-            </a>
+            </Link>
             <a href="#how-it-works" className="secondary-button">
               Discover more <span>↓</span>
             </a>
@@ -188,9 +194,9 @@ export default function Home() {
             Create your character, enter the street and let real-world
             connections happen naturally.
           </p>
-          <a href="/signup" className="primary-button">
+          <Link href={signedIn ? "/world" : "/signup"} className="primary-button">
             Be part of the world <span>↗</span>
-          </a>
+          </Link>
         </div>
 
         <div className="steps">
@@ -222,9 +228,9 @@ export default function Home() {
         <span className="section-label">YOUR WORLD IS WAITING</span>
         <h2>Don't just scroll.<br /><span>Step into the world.</span></h2>
         <p>A new way to meet people is coming.</p>
-        <a href="/signup" className="primary-button">
+        <Link href={signedIn ? "/world" : "/signup"} className="primary-button">
           Get in touch <span>↗</span>
-        </a>
+        </Link>
         <small className="demo-note">
           Preview website · Multiplayer experience coming soon
         </small>
